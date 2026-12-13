@@ -65,7 +65,7 @@ export default function Home() {
     <div>
       <section className="hero">
       <h1 className="max-w-2xl font-display text-3xl leading-tight text-ink sm:text-5xl">Borrow it from a neighbour’s shelf.</h1>
-      <p className="mt-3 max-w-xl text-bark">Cameras, tools, party and camping gear from people in your city, checked by AI for condition and priced fairly.</p>
+      <p className="mt-3 max-w-xl text-ink">Cameras, tools, party and camping gear from people in your city, checked by AI for condition and priced fairly.</p>
       {banner && <p className="mt-4 rounded-sm bg-mist p-3 text-forest">{banner}</p>}
       <input className="input mt-6 max-w-xl bg-white" placeholder="Search for a drill, camera, tent…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search items" />
       </section>
