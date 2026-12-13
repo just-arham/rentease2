@@ -1,8 +1,11 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-body { @apply bg-paper text-ink antialiased; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-:focus-visible { outline: 2px solid #D9A404; outline-offset: 2px; }
-.btn { @apply inline-flex items-center justify-center rounded-md bg-forest px-4 py-2 font-medium text-white hover:bg-ink disabled:opacity-50; }
-.btn-line { @apply inline-flex items-center justify-center rounded-md border border-forest px-4 py-2 font-medium text-forest hover:bg-mist; }
-.input { @apply w-full rounded-md border border-mist bg-white px-3 py-2 focus:border-forest; }
+body { @apply bg-paper text-ink antialiased; font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+:focus-visible { outline: 2px solid #645B4B; outline-offset: 2px; }
+.btn { @apply inline-flex items-center justify-center rounded-sm bg-ink px-4 py-2 font-medium text-sand hover:bg-bark disabled:opacity-50; }
+.btn-line { @apply inline-flex items-center justify-center rounded-sm border border-ink px-4 py-2 font-medium text-ink hover:bg-olive/50; }
+.input { @apply w-full rounded-sm border border-sage bg-[#FAFAF2] px-3 py-2 focus:border-ink; }
+/* items sit on a shelf: a thick bark ledge under every tile */
+.tile { @apply rounded-sm border border-sage/50 border-b-4 border-b-bark bg-[#FAFAF2]; }
+.hero { @apply rounded-sm border-b-[6px] border-bark bg-olive px-5 py-8 sm:px-8 sm:py-10; }

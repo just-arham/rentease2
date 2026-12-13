@@ -24,7 +24,7 @@ export default function Login() {
 
   return (
     <form onSubmit={submit} className="mx-auto max-w-sm space-y-3">
-      <h1 className="font-display text-2xl font-bold text-forest">{mode === "in" ? "Sign in" : "Create your account"}</h1>
+      <h1 className="font-display text-2xl text-forest">{mode === "in" ? "Sign in" : "Create your account"}</h1>
       <input className="input" type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
       <input className="input" type="password" required minLength={6} placeholder="Password (6+ characters)" value={password} onChange={(e) => setPassword(e.target.value)} />
       <button className="btn w-full" disabled={busy}>{busy ? "Please wait…" : mode === "in" ? "Sign in" : "Create account"}</button>

@@ -42,28 +42,28 @@ export default function OwnerRequests() {
   if (!rows) return <p className="text-muted">Loading…</p>;
   const open = rows.filter((r) => r.status === "requested");
   const rest = rows.filter((r) => r.status !== "requested");
-  const maxOffer = (r: Row) => Math.max(...open.filter((o) => o.id === r.id || overlap(r, o)).map((o) => o.rental_pkr));
+  const maxOffer = (r: Row) => Math.max(...open.filter((o) => o.id === r.id || overlap(r, o)).map((o) => o.offer_per_day ?? 0));
   const hoursLeft = (r: Row) => Math.max(0, Math.round(12 - (Date.now() - new Date(r.created_at).getTime()) / 36e5));
 
   return (
     <div>
-      <h1 className="font-display text-2xl font-bold text-forest">Requests for my items</h1>
-      {msg && <p className="mt-3 rounded-md bg-mist p-3 text-forest">{msg}</p>}
+      <h1 className="font-display text-2xl text-forest">Requests for my items</h1>
+      {msg && <p className="mt-3 rounded-sm bg-mist p-3 text-forest">{msg}</p>}
 
-      <h2 className="mt-6 font-display text-xl font-bold text-forest">Waiting for your answer</h2>
+      <h2 className="mt-6 font-display text-xl text-forest">Waiting for your answer</h2>
       <p className="text-sm text-muted">Requests expire after 12 hours without an answer. When several people want the same dates, compare their offers and notes, then accept one. The others are declined for you.</p>
       {open.length === 0 ? <p className="mt-3 text-muted">No open requests.</p> : (
         <ul className="mt-3 space-y-3">
-          {[...open].sort((a, b) => a.item_id.localeCompare(b.item_id) || b.rental_pkr - a.rental_pkr).map((r) => {
+          {[...open].sort((a, b) => a.item_id.localeCompare(b.item_id) || (b.offer_per_day ?? 0) - (a.offer_per_day ?? 0)).map((r) => {
             const rivals = open.filter((o) => o.id !== r.id && overlap(r, o));
             return (
-              <li key={r.id} className="rounded-lg border border-mist bg-white p-4">
+              <li key={r.id} className="tile p-4">
                 <p><span className="mr-2 text-2xl">{r.items?.emoji}</span><b>{r.items?.title}</b>, {r.days} day(s){r.start_date ? " from " + r.start_date : ""}</p>
                 <p className="mt-1">Offer <b>{r.offer_per_day ? rs(r.offer_per_day) : "asking price"} per day</b>, total rental {rs(r.rental_pkr)}. <span className="text-sm text-muted">Renter {r.renter_id.slice(-4)}</span></p>
                 {r.note && <p className="mt-1 text-sm">“{r.note}”</p>}
                 <div className="mt-2 flex flex-wrap gap-2 text-xs">
                   {rivals.length > 0 && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">Competing with {rivals.length} other request(s) for these dates</span>}
-                  {rivals.length > 0 && r.rental_pkr === maxOffer(r) && <span className="rounded-full bg-mist px-2 py-0.5 text-forest">Highest offer</span>}
+                  {rivals.length > 0 && (r.offer_per_day ?? 0) === maxOffer(r) && <span className="rounded-full bg-mist px-2 py-0.5 text-forest">Highest offer</span>}
                   <span className="rounded-full bg-mist px-2 py-0.5">Expires in about {hoursLeft(r)} h</span>
                 </div>
                 <div className="mt-3 flex gap-2">
@@ -76,11 +76,11 @@ export default function OwnerRequests() {
         </ul>
       )}
 
-      <h2 className="mt-8 font-display text-xl font-bold text-forest">My listings</h2>
+      <h2 className="mt-8 font-display text-xl text-forest">My listings</h2>
       {mine.length === 0 ? <p className="mt-2 text-muted">You have not listed anything yet.</p> : (
         <ul className="mt-3 space-y-2">
           {mine.map((i) => (
-            <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-mist bg-white p-3">
+            <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 tile p-3">
               <span>{i.emoji} <b>{i.title}</b> <span className="text-sm text-muted">{rs(i.daily_price)} per day</span></span>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={i.instant_book} onChange={() => toggle(i)} />Instant booking</label>
             </li>
@@ -88,11 +88,11 @@ export default function OwnerRequests() {
         </ul>
       )}
 
-      <h2 className="mt-8 font-display text-xl font-bold text-forest">Earlier requests</h2>
+      <h2 className="mt-8 font-display text-xl text-forest">Earlier requests</h2>
       {rest.length === 0 ? <p className="mt-2 text-muted">Nothing yet.</p> : (
         <ul className="mt-3 space-y-2">
           {rest.map((r) => (
-            <li key={r.id} className="rounded-lg border border-mist bg-white p-3 text-sm">
+            <li key={r.id} className="tile p-3 text-sm">
               {r.items?.emoji} <b>{r.items?.title}</b>, {r.days} day(s){r.start_date ? " from " + r.start_date : ""}, {rs(r.rental_pkr)}. <span className="text-muted">{({ accepted: "Accepted, waiting for the renter to pay the fee", confirmed: "Confirmed", declined: "Declined", expired: "Expired" } as Record<string, string>)[r.status] ?? r.status}</span>
             </li>
           ))}

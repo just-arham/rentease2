@@ -32,19 +32,19 @@ export default function Bookings() {
   if (!rows) return <p className="text-muted">Loading…</p>;
   return (
     <div>
-      <h1 className="font-display text-2xl font-bold text-forest">My bookings</h1>
+      <h1 className="font-display text-2xl text-forest">My bookings</h1>
       {err && <p className="mt-2 text-sm text-red-700">{err}</p>}
       {rows.length === 0 ? <p className="mt-4 text-muted">No bookings yet. <Link href="/" className="underline">Find something to rent</Link>.</p> : (
         <ul className="mt-4 space-y-3">
           {rows.map((r) => (
-            <li key={r.id} className="rounded-lg border border-mist bg-white p-4">
+            <li key={r.id} className="tile p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span><span className="mr-2 text-2xl">{r.items?.emoji}</span><b>{r.items?.title}</b> for {r.days} day(s){r.start_date ? ", from " + r.start_date : ""}{r.offer_per_day ? " at " + rs(r.offer_per_day) + " per day" : ""}</span>
                 <span className={"rounded-full px-3 py-1 text-sm " + (r.status === "confirmed" ? "bg-mist text-forest" : (r.status === "declined" || r.status === "expired") ? "bg-red-50 text-red-800" : "bg-amber-100 text-amber-800")}>{LABEL[r.status] ?? r.status}</span>
               </div>
               <p className="mt-1 text-sm text-muted">Rental {rs(r.rental_pkr)} and deposit {rs(r.deposit_pkr)} go to the owner. Booking fee {rs(r.fee_pkr)} is paid online.</p>
               {r.status === "accepted" && <button className="btn mt-3" onClick={() => pay(r.id)}>Pay booking fee {rs(r.fee_pkr)}</button>}
-              {r.status === "confirmed" && <p className="mt-2 text-sm text-forest">Owner contact: 0300-1234567</p>}
+              {r.status === "confirmed" && <p className="mt-2 text-sm text-forest">Pay the deposit and arrange pickup with the owner. Contact details are shared here in the full launch.</p>}
             </li>
           ))}
         </ul>

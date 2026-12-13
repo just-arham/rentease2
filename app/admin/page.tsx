@@ -37,9 +37,11 @@ export default function Admin() {
     setSpot(all.slice(0, 5));
   }
   async function spotAct(id: string, what: "ok" | "review" | "remove") {
-    if (what === "review") await supabase.from("items").update({ review_status: "pending" }).eq("id", id);
-    if (what === "remove") await supabase.from("items").delete().eq("id", id);
-    setSpot((l) => l.filter((i) => i.id !== id));
+    let error: { message: string } | null = null;
+    if (what === "review") ({ error } = await supabase.from("items").update({ review_status: "pending" }).eq("id", id));
+    if (what === "remove") ({ error } = await supabase.from("items").delete().eq("id", id));
+    setErr(error ? error.message : "");
+    if (!error) setSpot((l) => l.filter((i) => i.id !== id));
     load();
   }
 
@@ -47,16 +49,16 @@ export default function Admin() {
   if (state === "denied") return <p>This page is for administrators only.</p>;
   return (
     <div>
-      <h1 className="font-display text-2xl font-bold text-forest">Listings waiting for review</h1>
+      <h1 className="font-display text-2xl text-forest">Listings waiting for review</h1>
       <p className="mt-1 text-sm text-muted">Listings appear here when the AI was less than 70% sure or the photos did not match the item.</p>
       {err && <p className="mt-2 text-sm text-red-700">{err}</p>}
       {pending.length === 0 ? <p className="mt-4 text-muted">Nothing to review.</p> : (
         <ul className="mt-4 space-y-4">
           {pending.map((i) => (
-            <li key={i.id} className="rounded-lg border border-mist bg-white p-4">
+            <li key={i.id} className="tile p-4">
               <div className="flex gap-2">{(i.photos ?? []).map((u) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={u} src={u} alt="" className="h-20 w-28 rounded-md object-cover" />
+                <img key={u} src={u} alt="" className="h-20 w-28 rounded-sm object-cover" />
               ))}</div>
               <p className="mt-2"><b>{i.title}</b> ({i.category}) graded <b>{i.condition}</b>, {Math.round((i.ai_confidence ?? 0) * 100)}% sure. Suggested {rs(i.daily_price)} per day.</p>
               {i.ai_notes && <p className="text-sm text-muted">{i.ai_notes}</p>}
@@ -68,15 +70,15 @@ export default function Admin() {
           ))}
         </ul>
       )}
-      <h2 className="mt-10 font-display text-xl font-bold text-forest">Random spot check</h2>
+      <h2 className="mt-10 font-display text-xl text-forest">Random spot check</h2>
       <p className="text-sm text-muted">Listings the AI approved on its own are never all reviewed. Check a random sample to catch mistakes.</p>
       <button className="btn-line mt-3" onClick={pickSpotChecks}>Pick 5 random approved listings</button>
       <ul className="mt-4 space-y-4">
         {spot.map((i) => (
-          <li key={i.id} className="rounded-lg border border-mist bg-white p-4">
+          <li key={i.id} className="tile p-4">
             <div className="flex gap-2">{(i.photos ?? []).map((u) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={u} src={u} alt="" className="h-20 w-28 rounded-md object-cover" />
+              <img key={u} src={u} alt="" className="h-20 w-28 rounded-sm object-cover" />
             ))}</div>
             <p className="mt-2"><b>{i.title}</b> graded <b>{i.condition}</b>, {Math.round((i.ai_confidence ?? 0) * 100)}% sure. {i.ai_notes}</p>
             <div className="mt-3 flex flex-wrap gap-2">

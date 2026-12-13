@@ -18,20 +18,20 @@ export default function Header() {
     return () => data.subscription.unsubscribe();
   }, []);
   return (
-    <header className="border-b border-mist bg-white">
+    <header className="border-b-4 border-bark bg-ink">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <Link href="/" className="font-display text-xl font-bold text-forest">RentEase</Link>
-        <nav className="flex flex-wrap items-center gap-4 text-sm">
+        <Link href="/" className="flex items-center gap-1.5 font-display text-xl text-paper">ShareShelf<span className="rounded-sm bg-olive px-1.5 py-0.5 font-sans text-xs font-semibold text-ink">Ai</span></Link>
+        <nav className="flex flex-wrap items-center gap-4 text-sm text-paper">
           {email ? (
             <>
               <Link href="/list" className="hover:underline">List an item</Link>
               <Link href="/owner" className="hover:underline">Requests</Link>
               <Link href="/bookings" className="hover:underline">My bookings</Link>
-              {admin && <Link href="/admin" className="font-medium text-saffron hover:underline">Admin</Link>}
-              <button className="text-muted hover:underline" onClick={() => supabase.auth.signOut()}>Sign out</button>
+              {admin && <Link href="/admin" className="font-semibold text-sand hover:underline">Admin</Link>}
+              <button className="text-paper/60 hover:underline" onClick={() => supabase.auth.signOut()}>Sign out</button>
             </>
           ) : (
-            <Link href="/login" className="btn-line">Sign in</Link>
+            <Link href="/login" className="rounded-sm border border-sand px-3 py-1 text-sand hover:bg-sand hover:text-ink">Sign in</Link>
           )}
         </nav>
       </div>

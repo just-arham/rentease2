@@ -7,14 +7,14 @@ import { Item, breakdown, rs } from "@/lib/pricing";
 import ConditionBadge from "@/components/ConditionBadge";
 
 type Busy = { start_date: string; end_date: string };
-const iso = (d: Date) => d.toISOString().slice(0, 10);
-const addDays = (s: string, n: number) => iso(new Date(new Date(s).getTime() + n * 864e5));
+const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const addDays = (s: string, n: number) => new Date(new Date(s + "T00:00:00Z").getTime() + n * 864e5).toISOString().slice(0, 10);
 
 export default function ItemPage() {
   const { id } = useParams<{ id: string }>();
   const [item, setItem] = useState<Item | null>(null);
   const [days, setDays] = useState(2);
-  const [start, setStart] = useState(addDays(iso(new Date()), 1));
+  const [start, setStart] = useState(addDays(today(), 1));
   const [offer, setOffer] = useState(0);
   const [note, setNote] = useState("");
   const [taken, setTaken] = useState<Busy[]>([]);
@@ -22,12 +22,14 @@ export default function ItemPage() {
   const [done, setDone] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [missing, setMissing] = useState(false);
 
   useEffect(() => {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       setUserId(u.user?.id ?? null);
-      const { data } = await supabase.from("items").select("*").eq("id", id).single();
+      const { data } = await supabase.from("items").select("*").eq("id", id).maybeSingle();
+      if (!data) { setMissing(true); return; }
       setItem(data as Item);
       setOffer((data as Item)?.daily_price ?? 0);
       const { data: b } = await supabase.rpc("item_busy", { p_item: id });
@@ -36,6 +38,7 @@ export default function ItemPage() {
     })();
   }, [id]);
 
+  if (missing) return <p>This item isn’t available. <Link href="/" className="underline">Back to all items</Link></p>;
   if (!item) return <p className="text-muted">Loading…</p>;
   const owned = !!item.owner_id;
   const bidding = owned && !item.instant_book;
@@ -43,7 +46,7 @@ export default function ItemPage() {
   const lo = Math.ceil(item.daily_price * 0.7), hi = Math.floor(item.daily_price * 2);
   const end = addDays(start, days);
   const clash = taken.some((t) => start < t.end_date && t.start_date < end);
-  const badDate = start < iso(new Date());
+  const badDate = start < today();
   const badOffer = bidding && (offer < lo || offer > hi);
   const b = breakdown(item, days, price);
   const mine = !!userId && item.owner_id === userId;
@@ -68,7 +71,7 @@ export default function ItemPage() {
   const msg: Record<string, string> = {
     requested: "Request sent with your offer. If other people want the same dates, the owner chooses. You will see the answer under My bookings.",
     accepted: "Dates reserved for you. Pay the booking fee under My bookings within 24 hours to confirm.",
-    confirmed: "Booking confirmed. Owner contact: 0300-1234567. See it under My bookings.",
+    confirmed: "Booking confirmed. See it under My bookings.",
   };
 
   return (
@@ -76,23 +79,23 @@ export default function ItemPage() {
       {item.photos?.length ? (
         <div className="space-y-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={item.photos[0]} alt={item.title} className="h-64 w-full rounded-lg object-cover" />
+          <img src={item.photos[0]} alt={item.title} className="h-64 w-full rounded-sm object-cover" />
           <div className="flex gap-2">{item.photos.slice(1).map((u) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={u} src={u} alt="" className="h-16 w-24 rounded-md object-cover" />
+            <img key={u} src={u} alt="" className="h-16 w-24 rounded-sm object-cover" />
           ))}</div>
         </div>
       ) : (
-        <div className="flex h-64 items-center justify-center rounded-lg bg-mist text-8xl">{item.emoji}</div>
+        <div className="flex h-64 items-center justify-center rounded-sm bg-mist text-8xl">{item.emoji}</div>
       )}
       <div>
         <Link href="/" className="text-sm text-muted hover:underline">Back to all items</Link>
-        <h1 className="mt-2 font-display text-3xl font-bold text-forest">{item.title}</h1>
+        <h1 className="mt-2 font-display text-3xl text-forest">{item.title}</h1>
         <div className="mt-2 flex flex-wrap items-center gap-3"><ConditionBadge c={item.condition} /><span className="text-muted">{item.category}</span>{item.instant_book && <span className="rounded-full bg-saffron/20 px-2 py-0.5 text-xs font-medium">Instant booking</span>}</div>
         <p className="mt-4">{item.description}</p>
-        <div className="mt-6 rounded-lg border border-mist bg-white p-4">
+        <div className="mt-6 tile p-4">
           <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2">From <input type="date" className="input w-40" min={iso(new Date())} value={start} onChange={(e) => setStart(e.target.value)} /></label>
+            <label className="flex items-center gap-2">From <input type="date" className="input w-40" min={today()} value={start} onChange={(e) => setStart(e.target.value)} /></label>
             <label className="flex items-center gap-2">Days
               <select className="input w-20" value={days} onChange={(e) => setDays(+e.target.value)}>{[1, 2, 3, 5, 7].map((d) => <option key={d}>{d}</option>)}</select>
             </label>
@@ -113,9 +116,9 @@ export default function ItemPage() {
             <div className="flex justify-between border-t border-mist pt-2 font-semibold"><dt>Booking fee (20%), paid online{bidding ? " once the owner accepts" : " now"}</dt><dd>{rs(b.fee)}</dd></div>
           </dl>
           {mine ? (
-            <p className="mt-4 rounded-md bg-mist p-3 text-forest">This is your listing, so you can’t book it.</p>
+            <p className="mt-4 rounded-sm bg-mist p-3 text-forest">This is your listing, so you can’t book it.</p>
           ) : done ? (
-            <p className="mt-4 rounded-md bg-mist p-3 text-forest">{msg[done]}</p>
+            <p className="mt-4 rounded-sm bg-mist p-3 text-forest">{msg[done]}</p>
           ) : userId ? (
             <>
               <button className="btn mt-4 w-full" onClick={book} disabled={busy || clash || badDate || badOffer}>

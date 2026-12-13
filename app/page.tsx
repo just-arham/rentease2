@@ -63,23 +63,25 @@ export default function Home() {
 
   return (
     <div>
-      <h1 className="font-display text-3xl font-bold text-forest sm:text-4xl">Need it for a weekend? Rent it from someone nearby.</h1>
-      <p className="mt-2 max-w-xl text-muted">Cameras, tools, party and camping gear from people in your city, graded for condition and priced fairly.</p>
-      {banner && <p className="mt-4 rounded-md bg-mist p-3 text-forest">{banner}</p>}
-      <input className="input mt-6 max-w-xl" placeholder="Search for a drill, camera, tent…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search items" />
-      <div className="mt-3 flex flex-wrap gap-2">
+      <section className="hero">
+      <h1 className="max-w-2xl font-display text-3xl leading-tight text-ink sm:text-5xl">Borrow it from a neighbour’s shelf.</h1>
+      <p className="mt-3 max-w-xl text-bark">Cameras, tools, party and camping gear from people in your city, checked by AI for condition and priced fairly.</p>
+      {banner && <p className="mt-4 rounded-sm bg-mist p-3 text-forest">{banner}</p>}
+      <input className="input mt-6 max-w-xl bg-white" placeholder="Search for a drill, camera, tent…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search items" />
+      </section>
+      <div className="mt-4 flex flex-wrap gap-2">
         {["", ...CATEGORIES].map((c) => (
-          <button key={c} onClick={() => setCat(c)} className={"rounded-full border px-3 py-1 text-sm " + (cat === c ? "border-forest bg-forest text-white" : "border-mist bg-white hover:bg-mist")}>{c || "All"}</button>
+          <button key={c} onClick={() => setCat(c)} className={"rounded-sm border px-3 py-1 text-sm " + (cat === c ? "border-ink bg-ink text-sand" : "border-sage hover:bg-olive/50")}>{c || "All"}</button>
         ))}
       </div>
 
       {!q && !cat && recs.list.length > 0 && (
         <div className="mt-8">
-          <h2 className="font-display text-xl font-bold text-forest">Recommended for you</h2>
+          <h2 className="font-display text-xl text-forest">On the shelf for you</h2>
           <p className="text-sm text-muted">{recs.why}</p>
           <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {recs.list.map((i) => (
-              <Link key={i.id} href={"/item/" + i.id} className="rounded-lg border border-saffron/60 bg-white p-3 hover:border-forest">
+              <Link key={i.id} href={"/item/" + i.id} className="tile bg-sand/40 p-3 hover:border-ink">
                 <div className="text-3xl">{i.emoji}</div>
                 <h3 className="mt-1 text-sm font-medium">{i.title}</h3>
                 <p className="text-sm text-muted">{rs(i.daily_price)} per day</p>
@@ -95,14 +97,14 @@ export default function Home() {
       ) : (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((i) => (
-            <Link key={i.id} href={"/item/" + i.id} className="rounded-lg border border-mist bg-white p-4 hover:border-forest">
+            <Link key={i.id} href={"/item/" + i.id} className="tile p-3 hover:border-ink">
               {i.photos?.[0] ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={i.photos[0]} alt={i.title} className="h-24 w-full rounded-md object-cover" />
+                <img src={i.photos[0]} alt={i.title} className="h-40 w-full rounded-sm object-cover" />
               ) : (
-                <div className="flex h-24 items-center justify-center rounded-md bg-mist text-5xl">{i.emoji}</div>
+                <div className="flex h-40 items-center justify-center rounded-sm bg-olive/60 text-6xl">{i.emoji}</div>
               )}
-              <h2 className="mt-3 font-medium">{i.title}</h2>
+              <h2 className="mt-3 font-display text-lg">{i.title}</h2>
               <p className="text-sm text-muted">{i.category}</p>
               <div className="mt-2 flex items-center justify-between">
                 <span className="font-semibold">{rs(i.daily_price)} <span className="text-sm font-normal text-muted">per day</span></span>

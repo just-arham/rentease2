@@ -39,19 +39,23 @@ export default function ListItem() {
     if (step !== "camera") return;
     let stream: MediaStream | null = null;
     let timer: ReturnType<typeof setInterval>;
+    let cancelled = false;
     streak.current = 0;
     setReady(false);
+    if (!navigator.mediaDevices?.getUserMedia) { setCamError("The camera needs a secure (https) connection and a device with a camera."); return; }
     navigator.mediaDevices
       .getUserMedia({ video: { facingMode: "environment" } })
       .then((s) => {
+        if (cancelled) { s.getTracks().forEach((t) => t.stop()); return; }
         stream = s;
         const v = videoRef.current!;
         v.srcObject = s;
-        v.play();
+        v.play().catch(() => {});
         timer = setInterval(runChecks, 250);
       })
       .catch(() => setCamError("The camera could not be opened. Allow camera access in your browser, and use a device with a camera."));
     return () => {
+      cancelled = true;
       clearInterval(timer);
       stream?.getTracks().forEach((t) => t.stop());
     };
@@ -167,7 +171,7 @@ export default function ListItem() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <h1 className="font-display text-2xl font-bold text-forest">List an item</h1>
+      <h1 className="font-display text-2xl text-forest">List an item</h1>
 
       {step === "details" && (
         <form className="mt-4 space-y-3" onSubmit={(e) => { e.preventDefault(); setStep("camera"); }}>
@@ -182,9 +186,9 @@ export default function ListItem() {
       {step === "camera" && (
         <div className="mt-4">
           <p className="text-sm text-muted">Photo {blobs.length + 1} of 3: <b className="text-ink">{ANGLES[blobs.length]}</b>. The button unlocks when the picture is sharp and well lit. Gallery uploads are not allowed.</p>
-          {camError ? <p className="mt-3 rounded-md bg-red-50 p-3 text-red-800">{camError}</p> : (
+          {camError ? <p className="mt-3 rounded-sm bg-red-50 p-3 text-red-800">{camError}</p> : (
             <>
-              <video ref={videoRef} playsInline muted className="mt-3 w-full rounded-lg bg-black" />
+              <video ref={videoRef} playsInline muted className="mt-3 w-full rounded-sm bg-black" />
               <div className="mt-2 flex flex-wrap gap-2 text-sm">
                 {names.map((n, i) => <span key={n} className={"rounded-full px-3 py-1 " + (checks[i] ? "bg-mist text-forest" : "bg-red-50 text-red-800")}>{checks[i] ? "OK" : "Fix"}: {n}</span>)}
                 <span className={"rounded-full px-3 py-1 " + (ready ? "bg-mist text-forest" : "bg-amber-100 text-amber-800")}>{ready ? "Hold still: ready" : "Hold steady…"}</span>
@@ -192,7 +196,7 @@ export default function ListItem() {
               <button className="btn mt-3 w-full" disabled={!ready} onClick={snap}>Take photo</button>
             </>
           )}
-          <div className="mt-3 flex gap-2">{previews.map((p) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={p} src={p} alt="" className="h-16 w-24 rounded-md object-cover" />)}</div>
+          <div className="mt-3 flex gap-2">{previews.map((p) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={p} src={p} alt="" className="h-16 w-24 rounded-sm object-cover" />)}</div>
         </div>
       )}
 
@@ -200,18 +204,18 @@ export default function ListItem() {
 
       {step === "result" && (
         <div className="mt-4 space-y-3">
-          <div className="flex gap-2">{previews.map((p) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={p} src={p} alt="" className="h-16 w-24 rounded-md object-cover" />)}</div>
+          <div className="flex gap-2">{previews.map((p) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={p} src={p} alt="" className="h-16 w-24 rounded-sm object-cover" />)}</div>
           {!grade ? (
             <>
-              <p className="rounded-md bg-red-50 p-3 text-red-800">{err}</p>
+              <p className="rounded-sm bg-red-50 p-3 text-red-800">{err}</p>
               <button className="btn" onClick={() => runGrading(blobs)}>Try the check again</button>
             </>
           ) : (
-            <div className="rounded-lg border border-mist bg-white p-4">
+            <div className="tile p-4">
               <p>Condition: <b>{grade.condition === "good" ? "Good" : grade.condition === "bad" ? "Bad" : "Unusable"}</b> <span className="text-muted">({Math.round(grade.confidence * 100)}% sure)</span></p>
               <p className="mt-1 text-sm">{grade.reasoning}</p>
               {grade.defects.length > 0 && <p className="mt-1 text-sm text-muted">Noted: {grade.defects.join(", ")}</p>}
-              {!grade.item_matches && <p className="mt-2 rounded-md bg-amber-100 p-2 text-sm text-amber-800">The photos may not show a “{title}”. Retake them if that is wrong.</p>}
+              {!grade.item_matches && <p className="mt-2 rounded-sm bg-amber-100 p-2 text-sm text-amber-800">The photos may not show a “{title}”. Retake them if that is wrong.</p>}
               {grade.confidence < 0.7 && <p className="mt-2 text-sm text-amber-800">Low confidence: this listing would go to a human check in a full launch.</p>}
               {grade.condition === "unusable" ? (
                 <p className="mt-3 font-medium">This item can’t be listed. Repair it or sell it instead.</p>
