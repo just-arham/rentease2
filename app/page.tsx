@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { CATEGORIES, Item, rs } from "@/lib/pricing";
 import ConditionBadge from "@/components/ConditionBadge";
+import ItemIcon from "@/components/ItemIcon";
 
 export default function Home() {
   const [items, setItems] = useState<Item[]>([]);
@@ -82,7 +83,7 @@ export default function Home() {
           <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {recs.list.map((i) => (
               <Link key={i.id} href={"/item/" + i.id} className="tile bg-sand/40 p-3 hover:border-ink">
-                <div className="text-3xl">{i.emoji}</div>
+                <ItemIcon category={i.category} className="h-20" size={56} />
                 <h3 className="mt-1 text-sm font-medium">{i.title}</h3>
                 <p className="text-sm text-muted">{rs(i.daily_price)} per day</p>
               </Link>
@@ -102,7 +103,7 @@ export default function Home() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={i.photos[0]} alt={i.title} className="h-40 w-full rounded-sm object-cover" />
               ) : (
-                <div className="flex h-40 items-center justify-center rounded-sm bg-olive/60 text-6xl">{i.emoji}</div>
+                <ItemIcon category={i.category} className="h-40" />
               )}
               <h2 className="mt-3 font-display text-lg">{i.title}</h2>
               <p className="text-sm text-muted">{i.category}</p>
