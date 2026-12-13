@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 body { @apply bg-paper text-ink antialiased; font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-:focus-visible { outline: 2px solid #645B4B; outline-offset: 2px; }
+:focus-visible { outline: 2px solid #8A4A1E; outline-offset: 2px; }
 .btn { @apply inline-flex items-center justify-center rounded-sm bg-ink px-4 py-2 font-medium text-sand hover:bg-bark disabled:opacity-50; }
 .btn-line { @apply inline-flex items-center justify-center rounded-sm border border-ink px-4 py-2 font-medium text-ink hover:bg-olive/50; }
 .input { @apply w-full rounded-sm border border-sage bg-[#FAFAF2] px-3 py-2 focus:border-ink; }
